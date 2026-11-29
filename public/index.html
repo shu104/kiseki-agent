@@ -1,0 +1,1254 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Kiseki</title>
+<style nonce="__NONCE__">
+:root {
+  --bg: #ffffff;
+  --surface: #f0f4f9;
+  --surface-2: #e8edf5;
+  --surface-hover: #e3e9f2;
+  --text: #1f1f1f;
+  --text-2: #444746;
+  --muted: #6b7075;
+  --border: #e1e5ea;
+  --user-bubble: #e9eef6;
+  --code-bg: #f3f5f8;
+  --accent: #4b6bfb;
+  --accent-2: #8b5cf6;
+  --grad: linear-gradient(90deg, #4b6bfb 0%, #8b5cf6 55%, #c46bd6 100%);
+  --add-bg: #e6f4ea;
+  --add-fg: #137333;
+  --del-bg: #fce8e6;
+  --del-fg: #b3261e;
+  --danger: #b3261e;
+  --ok: #137333;
+  --shadow: 0 1px 3px rgba(60, 64, 67, .12), 0 4px 16px rgba(60, 64, 67, .08);
+  --shimmer: rgba(255, 255, 255, .75);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131314; --surface: #1e1f20; --surface-2: #282a2c; --surface-hover: #2f3133;
+    --text: #e3e3e3; --text-2: #c4c7c5; --muted: #9aa0a6; --border: #333537;
+    --user-bubble: #2a2c2f; --code-bg: #1b1c1d;
+    --accent: #7c95ff; --accent-2: #a78bfa;
+    --grad: linear-gradient(90deg, #7c95ff 0%, #a78bfa 55%, #d68be6 100%);
+    --add-bg: rgba(46, 160, 67, .18); --add-fg: #7ee2a0; --del-bg: rgba(248, 81, 73, .18); --del-fg: #ffa198;
+    --danger: #f28b82; --ok: #81c995;
+    --shadow: 0 1px 3px rgba(0, 0, 0, .4), 0 4px 16px rgba(0, 0, 0, .3);
+    --shimmer: rgba(255, 255, 255, .12);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131314; --surface: #1e1f20; --surface-2: #282a2c; --surface-hover: #2f3133;
+  --text: #e3e3e3; --text-2: #c4c7c5; --muted: #9aa0a6; --border: #333537;
+  --user-bubble: #2a2c2f; --code-bg: #1b1c1d;
+  --accent: #7c95ff; --accent-2: #a78bfa;
+  --grad: linear-gradient(90deg, #7c95ff 0%, #a78bfa 55%, #d68be6 100%);
+  --add-bg: rgba(46, 160, 67, .18); --add-fg: #7ee2a0; --del-bg: rgba(248, 81, 73, .18); --del-fg: #ffa198;
+  --danger: #f28b82; --ok: #81c995;
+  --shadow: 0 1px 3px rgba(0, 0, 0, .4), 0 4px 16px rgba(0, 0, 0, .3);
+  --shimmer: rgba(255, 255, 255, .12);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: default; opacity: .5; }
+code, pre, .mono { font-family: ui-monospace, "Cascadia Code", Consolas, "SF Mono", Menlo, "BIZ UDGothic", monospace; }
+.icon { width: 20px; height: 20px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---------- layout ---------- */
+.app { display: flex; height: 100%; }
+.sidebar {
+  width: 272px; flex: none; background: var(--surface); display: flex; flex-direction: column;
+  padding: 12px; gap: 8px; transition: width .2s ease, padding .2s ease; overflow: hidden;
+}
+.app.collapsed .sidebar { width: 68px; }
+.app.collapsed .sidebar .hide-collapsed { display: none; }
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+
+.icon-btn {
+  width: 40px; height: 40px; border-radius: 50%; border: none; background: transparent;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--text-2); flex: none;
+}
+.icon-btn:hover:not(:disabled) { background: var(--surface-hover); }
+
+.new-chat {
+  display: flex; align-items: center; gap: 12px; border: none; background: var(--surface-2);
+  border-radius: 999px; padding: 10px 16px; margin-top: 12px; color: var(--text-2); white-space: nowrap;
+  font-size: 14px; min-height: 44px;
+}
+.new-chat:hover { background: var(--surface-hover); }
+.app.collapsed .new-chat { padding: 10px; width: 44px; justify-content: center; }
+.side-label { font-size: 13px; color: var(--muted); margin: 18px 12px 4px; font-weight: 500; }
+.conv-list { flex: 1; overflow-y: auto; margin: 0 -4px; padding: 0 4px; }
+.conv-item {
+  display: flex; align-items: center; gap: 6px; border-radius: 999px; padding: 0 4px 0 14px;
+  color: var(--text-2); font-size: 14px; height: 38px;
+}
+.conv-item:hover { background: var(--surface-hover); }
+.conv-item.active { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); }
+.conv-item .title { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; border: none; background: none; text-align: left; padding: 0; height: 100%; }
+.conv-item .del { width: 30px; height: 30px; opacity: 0; }
+.conv-item:hover .del, .conv-item.active .del { opacity: .7; }
+.conv-item .running-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; animation: pulse 1.2s infinite; }
+.side-foot { font-size: 12px; color: var(--muted); padding: 8px 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- top bar ---------- */
+.topbar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; min-height: 60px; }
+.brand { font-size: 20px; font-weight: 500; color: var(--text-2); margin-right: 4px; white-space: nowrap; }
+.model-btn {
+  display: inline-flex; align-items: center; gap: 6px; border: none; background: transparent; border-radius: 10px;
+  padding: 6px 10px; color: var(--text-2); font-size: 15px; max-width: 46vw;
+}
+.model-btn:hover { background: var(--surface); }
+.model-btn .mname { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spacer { flex: 1; }
+.chip-btn {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: transparent;
+  border-radius: 999px; padding: 5px 12px; font-size: 13px; color: var(--text-2); white-space: nowrap;
+}
+.chip-btn:hover { background: var(--surface); }
+.toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); cursor: pointer; user-select: none; white-space: nowrap; }
+.toggle input { display: none; }
+.toggle .track { width: 34px; height: 20px; border-radius: 999px; background: var(--surface-2); position: relative; transition: background .2s; border: 1px solid var(--border); }
+.toggle .track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--muted); transition: transform .2s, background .2s; }
+.toggle input:checked + .track { background: var(--accent); border-color: var(--accent); }
+.toggle input:checked + .track::after { transform: translateX(14px); background: #fff; }
+
+.menu {
+  position: absolute; z-index: 30; background: var(--bg); border-radius: 14px; box-shadow: var(--shadow);
+  border: 1px solid var(--border); padding: 6px; min-width: 260px;
+}
+.menu[hidden] { display: none; }
+.menu-item { display: flex; flex-direction: column; align-items: flex-start; width: 100%; border: none; background: none; border-radius: 10px; padding: 10px 12px; text-align: left; }
+.menu-item:hover:not(:disabled) { background: var(--surface); }
+.menu-item .sub { font-size: 12px; color: var(--muted); }
+.menu-item.selected { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.usage-table { border-collapse: collapse; font-size: 13px; width: 100%; }
+.usage-table th, .usage-table td { padding: 4px 8px; text-align: right; white-space: nowrap; }
+.usage-table th:first-child, .usage-table td:first-child { text-align: left; }
+.usage-table th { color: var(--muted); font-weight: 500; }
+.menu-title { font-size: 12px; color: var(--muted); padding: 6px 8px 2px; }
+
+/* ---------- chat ---------- */
+.scroll { flex: 1; overflow-y: auto; scroll-behavior: auto; }
+.thread { max-width: 800px; margin: 0 auto; padding: 8px 24px 180px; }
+.empty { max-width: 800px; margin: 0 auto; padding: 12vh 24px 200px; }
+.greet { font-size: clamp(30px, 5vw, 46px); line-height: 1.25; font-weight: 500; letter-spacing: -.01em; margin: 0; }
+.greet .g { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.greet .sub { color: var(--muted); opacity: .75; display: block; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-top: 40px; }
+.card {
+  border: none; background: var(--surface); border-radius: 16px; padding: 16px; min-height: 120px; text-align: left;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 12px; color: var(--text-2); font-size: 14px;
+  transition: background .15s;
+}
+.card:hover { background: var(--surface-hover); }
+.card .ci { font-size: 18px; align-self: flex-end; width: 36px; height: 36px; border-radius: 50%; background: var(--bg); display: flex; align-items: center; justify-content: center; }
+
+.msg-user { display: flex; justify-content: flex-end; margin: 28px 0 8px; }
+.msg-user .bubble {
+  background: var(--user-bubble); border-radius: 22px 22px 6px 22px; padding: 10px 18px; max-width: 78%;
+  white-space: pre-wrap; word-break: break-word;
+}
+.msg-ai { margin: 12px 0 8px; }
+.msg-ai .body { min-width: 0; }
+.md { word-break: break-word; }
+.md > :first-child { margin-top: 0; }
+.md > :last-child { margin-bottom: 0; }
+.md p { margin: 0 0 12px; }
+.md h1, .md h2, .md h3, .md h4 { margin: 20px 0 8px; line-height: 1.35; font-weight: 600; }
+.md h1 { font-size: 1.45em; } .md h2 { font-size: 1.25em; } .md h3 { font-size: 1.1em; } .md h4 { font-size: 1em; }
+.md ul, .md ol { margin: 0 0 12px; padding-left: 26px; }
+.md li { margin: 3px 0; }
+.md blockquote { margin: 0 0 12px; padding: 2px 14px; border-left: 3px solid var(--border); color: var(--text-2); }
+.md hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+.md a { color: var(--accent); }
+.md :not(pre) > code { background: var(--code-bg); padding: 1px 6px; border-radius: 6px; font-size: .9em; }
+.md table { border-collapse: collapse; margin: 0 0 12px; display: block; overflow-x: auto; max-width: 100%; font-size: 14px; }
+.md th, .md td { border: 1px solid var(--border); padding: 6px 12px; text-align: left; }
+.md th { background: var(--surface); font-weight: 600; }
+.codeblock { background: var(--code-bg); border-radius: 14px; margin: 0 0 14px; overflow: hidden; border: 1px solid var(--border); }
+.codeblock .head { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 4px 14px; font-size: 12px; color: var(--muted); background: var(--surface); }
+.codeblock .copy { border: none; background: none; font-size: 12px; color: var(--muted); padding: 4px 10px; border-radius: 8px; }
+.codeblock .copy:hover { background: var(--surface-hover); color: var(--text); }
+.codeblock pre { margin: 0; padding: 12px 14px; overflow-x: auto; font-size: 13px; line-height: 1.55; }
+
+/* streaming / waiting */
+.waiting { height: 22px; display: flex; align-items: center; gap: 10px; margin: 6px 0; color: var(--muted); font-size: 14px; }
+.waiting .bar { width: 180px; height: 10px; border-radius: 999px; background: var(--surface-2); position: relative; overflow: hidden; }
+.waiting .bar::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--shimmer), transparent);
+  animation: shimmer 1.4s infinite;
+}
+.waiting .label { background: linear-gradient(90deg, var(--muted) 0%, var(--muted) 40%, var(--accent) 50%, var(--muted) 60%, var(--muted) 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmerText 2s linear infinite; }
+@keyframes shimmer { to { transform: translateX(100%); } }
+@keyframes shimmerText { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+.fade { animation: fadeIn .25s ease; }
+
+/* tool chips */
+.tools-row { margin: 6px 0; }
+.tool-chip {
+  display: inline-flex; align-items: center; gap: 8px; max-width: 100%; border: 1px solid var(--border);
+  background: var(--bg); border-radius: 999px; padding: 4px 12px 4px 10px; font-size: 13px; color: var(--text-2);
+  transition: background .15s;
+}
+.tool-chip:hover { background: var(--surface); }
+.tool-chip .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool-chip .st { width: 14px; height: 14px; flex: none; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+.tool-chip.running .st { border: 2px solid var(--surface-2); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+.tool-chip.error { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
+.tool-chip.error .st { color: var(--danger); }
+.tool-chip.done .st { color: var(--ok); }
+@keyframes spin { to { transform: rotate(360deg); } }
+.tool-detail { margin: 6px 0 4px; border-radius: 12px; background: var(--code-bg); border: 1px solid var(--border); font-size: 12.5px; overflow: hidden; }
+.tool-detail .sec { padding: 6px 12px; color: var(--muted); background: var(--surface); font-size: 12px; }
+.tool-detail pre { margin: 0; padding: 10px 12px; max-height: 360px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+
+/* approval card */
+.approval {
+  border: 1px solid var(--border); border-radius: 18px; margin: 10px 0 12px; overflow: hidden; background: var(--bg);
+  box-shadow: var(--shadow);
+}
+.approval .ah { display: flex; align-items: center; gap: 10px; padding: 12px 16px; font-size: 14px; }
+.approval .ah .t { font-weight: 600; }
+.approval .ah .path { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.approval .stat { font-size: 12px; white-space: nowrap; }
+.approval .stat .a { color: var(--add-fg); } .approval .stat .d { color: var(--del-fg); }
+.approval .cmd { margin: 0 16px; padding: 12px 14px; border-radius: 12px; background: var(--code-bg); font-size: 13px; white-space: pre-wrap; word-break: break-all; }
+.approval .meta { font-size: 12px; color: var(--muted); padding: 6px 16px 0; }
+.approval .actions { display: flex; align-items: center; gap: 8px; padding: 12px 16px 14px; flex-wrap: wrap; }
+.approval .reason { flex: 1; min-width: 160px; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 13px; }
+.btn { border: none; border-radius: 999px; padding: 8px 20px; font-size: 14px; font-weight: 500; }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+.btn.ghost { background: var(--surface); color: var(--text-2); }
+.btn.ghost:hover:not(:disabled) { background: var(--surface-hover); }
+.approval .result { font-size: 13px; font-weight: 500; padding: 4px 0; }
+.approval .result.ok { color: var(--ok); } .approval .result.ng { color: var(--danger); }
+.approval.auto { box-shadow: none; }
+.diff { max-height: 420px; overflow: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--code-bg); }
+.diff table { border-collapse: collapse; width: 100%; font-size: 12.5px; line-height: 1.5; }
+.diff td { padding: 0 8px; white-space: pre-wrap; word-break: break-all; vertical-align: top; }
+.diff td.no { width: 1%; min-width: 40px; color: var(--muted); text-align: right; user-select: none; opacity: .8; white-space: nowrap; }
+.diff td.sg { width: 1%; user-select: none; padding: 0 2px 0 4px; }
+.diff tr.add { background: var(--add-bg); } .diff tr.add td.tx, .diff tr.add td.sg { color: var(--add-fg); }
+.diff tr.del { background: var(--del-bg); } .diff tr.del td.tx, .diff tr.del td.sg { color: var(--del-fg); }
+.diff tr.hunk td { color: var(--muted); background: var(--surface); padding: 2px 8px; }
+.approval .ah .tgl { margin-left: auto; }
+
+.notice { font-size: 13px; color: var(--muted); margin: 8px 0; }
+.error-box { font-size: 14px; color: var(--danger); background: color-mix(in srgb, var(--danger) 9%, transparent); border-radius: 12px; padding: 10px 14px; margin: 10px 0; white-space: pre-wrap; word-break: break-word; }
+
+/* ---------- composer ---------- */
+.composer-wrap { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 24px 18px; background: linear-gradient(to bottom, transparent, var(--bg) 28px); }
+.composer {
+  max-width: 800px; margin: 0 auto; background: var(--surface); border-radius: 30px; padding: 8px 8px 8px 22px;
+  display: flex; align-items: flex-end; gap: 8px; border: 1px solid transparent; transition: border-color .15s, box-shadow .15s;
+}
+.composer:focus-within { border-color: var(--border); box-shadow: var(--shadow); background: var(--bg); }
+.composer textarea {
+  flex: 1; border: none; outline: none; resize: none; background: transparent; color: var(--text); font: inherit;
+  line-height: 1.5; padding: 10px 0; max-height: 220px; min-height: 24px;
+}
+.composer textarea::placeholder { color: var(--muted); }
+.send {
+  width: 44px; height: 44px; border-radius: 50%; border: none; background: transparent; color: var(--muted);
+  display: inline-flex; align-items: center; justify-content: center; flex: none; transition: background .15s, color .15s;
+}
+.send.ready { color: var(--accent); }
+.send.ready:hover, .send.stop:hover { background: var(--surface-hover); }
+.send.stop { color: var(--text); }
+.hint { text-align: center; font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+.overlay { display: none; }
+@media (max-width: 820px) {
+  .sidebar { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; box-shadow: var(--shadow); }
+  .app.collapsed .sidebar { width: 0; padding: 0; }
+  .app:not(.collapsed) .overlay { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0, 0, 0, .3); }
+  .thread, .empty { padding-left: 16px; padding-right: 16px; }
+  .composer-wrap { padding: 0 12px 12px; }
+  .hide-narrow { display: none !important; }
+  .topbar { gap: 2px; padding: 8px; }
+  .brand, .model-btn .mname { display: none; }
+  .chip-btn { padding: 5px 10px; }
+  .msg-user .bubble { max-width: 90%; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+    <button class="icon-btn" id="toggleSidebar" title="メニューを折りたたむ" aria-label="メニュー">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <button class="new-chat" id="newChat" title="新しいチャット">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      <span class="hide-collapsed">新しいチャット</span>
+    </button>
+    <div class="side-label hide-collapsed">最近</div>
+    <div class="conv-list hide-collapsed" id="convList"></div>
+    <div class="side-foot hide-collapsed" id="repoInfo"></div>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn" id="openSidebar" title="メニュー" aria-label="メニューを開く">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <span class="brand">Kiseki</span>
+      <button class="model-btn" id="modelBtn" aria-haspopup="true">
+        <span id="modelLabel">—</span><span class="mname" id="modelName"></span>
+        <svg class="icon" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>
+      </button>
+      <div class="spacer"></div>
+      <label class="toggle hide-narrow" title="このセッションではファイル編集を確認なしで実行します（コマンドは毎回確認します）">
+        <input type="checkbox" id="autoApprove"><span class="track"></span><span>編集を自動承認</span>
+      </label>
+      <button class="chip-btn" id="usageBtn" title="トークン使用量"><span id="usageLabel">0 トークン</span></button>
+      <button class="icon-btn" id="resetBtn" title="会話をリセット" aria-label="会話をリセット">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>
+      </button>
+      <button class="icon-btn" id="themeBtn" title="テーマ切り替え" aria-label="テーマ切り替え">
+        <svg class="icon" viewBox="0 0 24 24" id="themeIcon"></svg>
+      </button>
+    </header>
+
+    <div class="menu" id="modelMenu" hidden></div>
+    <div class="menu" id="usageMenu" hidden></div>
+
+    <div class="scroll" id="scroll">
+      <div id="threadHost"></div>
+    </div>
+
+    <div class="composer-wrap">
+      <form class="composer" id="composer">
+        <textarea id="input" rows="1" placeholder="Kiseki に依頼する" aria-label="メッセージ"></textarea>
+        <button type="submit" class="send" id="sendBtn" aria-label="送信" title="送信 (Enter)">
+          <svg class="icon" viewBox="0 0 24 24" id="sendIcon"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
+        </button>
+      </form>
+      <div class="hint">Enter で送信 / Shift+Enter で改行。ファイル編集とコマンド実行は承認後に行われます。</div>
+    </div>
+  </main>
+</div>
+
+<script nonce="__NONCE__">
+'use strict';
+(() => {
+  // ====================================================================== 基本
+  const $ = (id) => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const TOKEN = params.get('token') || '';
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
+    del(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } },
+  };
+  const el = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  };
+  const uid = () => {
+    const a = new Uint8Array(12);
+    crypto.getRandomValues(a);
+    return Array.from(a, (b) => b.toString(16).padStart(2, '0')).join('');
+  };
+  const fmtNum = (n) => (n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n));
+
+  async function api(path, body) {
+    const res = await fetch(path, {
+      method: body === undefined ? 'GET' : 'POST',
+      headers: { 'X-Agent-Token': TOKEN, ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      cache: 'no-store',
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    return data;
+  }
+
+  // ====================================================================== テーマ
+  const THEME_ICONS = {
+    system: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    dark: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  };
+  const THEME_LABEL = { system: 'テーマ: OS設定に従う', light: 'テーマ: ライト', dark: 'テーマ: ダーク' };
+  let theme = LS.get('kiseki.theme', 'system');
+  function applyTheme() {
+    if (theme === 'system') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', theme);
+    $('themeIcon').innerHTML = THEME_ICONS[theme];
+    $('themeBtn').title = THEME_LABEL[theme];
+  }
+  $('themeBtn').addEventListener('click', () => {
+    theme = { system: 'light', light: 'dark', dark: 'system' }[theme];
+    LS.set('kiseki.theme', theme);
+    applyTheme();
+  });
+  applyTheme();
+
+  // ====================================================================== サイドバー
+  const app = $('app');
+  const narrow = () => window.matchMedia('(max-width: 820px)').matches;
+  if (LS.get('kiseki.sidebarCollapsed', false) || narrow()) app.classList.add('collapsed');
+  const toggleSidebar = () => {
+    app.classList.toggle('collapsed');
+    if (!narrow()) LS.set('kiseki.sidebarCollapsed', app.classList.contains('collapsed'));
+  };
+  $('toggleSidebar').addEventListener('click', toggleSidebar);
+  $('openSidebar').addEventListener('click', toggleSidebar);
+  $('overlay').addEventListener('click', () => app.classList.add('collapsed'));
+  const syncTopToggle = () => { $('openSidebar').hidden = !narrow(); };
+  window.addEventListener('resize', syncTopToggle);
+  syncTopToggle();
+
+  // ====================================================================== Markdown（安全な簡易版）
+  const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function inline(text) {
+    const codes = [];
+    let s = text.replace(/`([^`\n]+)`/g, (_, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
+    s = escapeHtml(s);
+    s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, t, u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`);
+    s = s.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/__([^_\n]+?)__/g, '<strong>$1</strong>');
+    s = s.replace(/(^|[^*\w])\*([^*\n]+?)\*(?!\*)/g, '$1<em>$2</em>');
+    s = s.replace(/~~([^~\n]+?)~~/g, '<del>$1</del>');
+    s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${escapeHtml(codes[Number(i)])}</code>`);
+    return s;
+  }
+
+  function splitRow(line) {
+    let t = line.trim();
+    if (t.startsWith('|')) t = t.slice(1);
+    if (t.endsWith('|')) t = t.slice(0, -1);
+    return t.split('|').map((c) => c.trim());
+  }
+
+  function renderMarkdown(src) {
+    const lines = src.replace(/\r\n?/g, '\n').split('\n');
+    const out = [];
+    let i = 0;
+    let para = [];
+    const flushPara = () => {
+      if (para.length) out.push(`<p>${para.map(inline).join('<br>')}</p>`);
+      para = [];
+    };
+    while (i < lines.length) {
+      const line = lines[i];
+      const fence = /^\s*(```+|~~~+)\s*([\w+#.-]*)/.exec(line);
+      if (fence) {
+        flushPara();
+        const mark = fence[1];
+        const lang = fence[2] || '';
+        const buf = [];
+        i++;
+        while (i < lines.length && !lines[i].trim().startsWith(mark)) buf.push(lines[i++]);
+        i++;
+        out.push(`<div class="codeblock"><div class="head"><span>${escapeHtml(lang || 'text')}</span><button class="copy" type="button">コピー</button></div><pre><code>${escapeHtml(buf.join('\n'))}</code></pre></div>`);
+        continue;
+      }
+      if (/^\s*$/.test(line)) { flushPara(); i++; continue; }
+      const h = /^(#{1,6})\s+(.*)$/.exec(line);
+      if (h) { flushPara(); const lv = Math.min(4, h[1].length); out.push(`<h${lv}>${inline(h[2])}</h${lv}>`); i++; continue; }
+      if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) { flushPara(); out.push('<hr>'); i++; continue; }
+      if (/^\s*>/.test(line)) {
+        flushPara();
+        const buf = [];
+        while (i < lines.length && /^\s*>/.test(lines[i])) buf.push(lines[i++].replace(/^\s*>\s?/, ''));
+        out.push(`<blockquote>${renderMarkdown(buf.join('\n'))}</blockquote>`);
+        continue;
+      }
+      if (line.includes('|') && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(lines[i + 1])) {
+        flushPara();
+        const head = splitRow(line);
+        const aligns = splitRow(lines[i + 1]).map((c) => (c.startsWith(':') && c.endsWith(':') ? 'center' : c.endsWith(':') ? 'right' : ''));
+        i += 2;
+        const rows = [];
+        while (i < lines.length && lines[i].includes('|') && lines[i].trim()) rows.push(splitRow(lines[i++]));
+        const cell = (tag, c, j) => `<${tag}${aligns[j] ? ` align="${aligns[j]}"` : ''}>${inline(c)}</${tag}>`;
+        out.push(`<table><thead><tr>${head.map((c, j) => cell('th', c, j)).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, j) => cell('td', c, j)).join('')}</tr>`).join('')}</tbody></table>`);
+        continue;
+      }
+      const li = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/.exec(line);
+      if (li) {
+        flushPara();
+        const ordered = /\d/.test(li[2]);
+        const items = [];
+        const baseIndent = li[1].length;
+        while (i < lines.length) {
+          const m = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/.exec(lines[i]);
+          if (m && m[1].length <= baseIndent + 1) { items.push([m[3]]); i++; continue; }
+          if (items.length && /^\s+\S/.test(lines[i]) && !/^\s*$/.test(lines[i])) { items[items.length - 1].push(lines[i].trim()); i++; continue; }
+          break;
+        }
+        const tag = ordered ? 'ol' : 'ul';
+        out.push(`<${tag}>${items.map((it) => {
+          const first = it[0];
+          const rest = it.slice(1);
+          const nested = rest.length && /^([-*+]|\d+[.)])\s/.test(rest[0]) ? renderMarkdown(rest.join('\n')) : rest.map(inline).join('<br>');
+          return `<li>${inline(first)}${rest.length ? (nested.startsWith('<') ? nested : '<br>' + nested) : ''}</li>`;
+        }).join('')}</${tag}>`);
+        continue;
+      }
+      para.push(line);
+      i++;
+    }
+    flushPara();
+    return out.join('');
+  }
+
+  // ====================================================================== 状態
+  let config = null;
+  let providerId = LS.get('kiseki.provider', 'anthropic');
+  let conversations = LS.get('kiseki.conversations', []);
+  if (!Array.isArray(conversations)) conversations = [];
+  let activeId = null;
+  const runtime = new Map(); // id -> {container, running, controller, usage, autoApprove, turn}
+
+  function getConv(id) { return conversations.find((c) => c.id === id); }
+  function rt(id) {
+    if (!runtime.has(id)) runtime.set(id, { container: null, running: false, controller: null, usage: null, autoApprove: false });
+    return runtime.get(id);
+  }
+
+  // 保存（大きなツール結果は縮める。容量超過なら古い会話から削除）
+  let saveTimer = null;
+  function compactForStorage(history) {
+    return history.map((m) => {
+      if (m.role === 'tool_result') {
+        return { ...m, results: m.results.map((r) => (r.content.length > 12000 ? { ...r, content: r.content.slice(0, 12000) + '\n［保存時に省略されました］' } : r)) };
+      }
+      if (m.role === 'assistant') {
+        return {
+          ...m,
+          content: m.content.map((b) => {
+            if (b.type !== 'tool_call') return b;
+            const input = {};
+            for (const [k, v] of Object.entries(b.input || {})) input[k] = typeof v === 'string' && v.length > 20000 ? v.slice(0, 20000) + '［保存時に省略］' : v;
+            return { ...b, input };
+          }),
+        };
+      }
+      return m;
+    });
+  }
+  function saveNow() {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    const data = conversations.map((c) => ({ ...c, history: compactForStorage(c.history) }));
+    while (!LS.set('kiseki.conversations', data)) {
+      // 一番古い（アクティブでない）会話を消す
+      let idx = -1;
+      for (let j = data.length - 1; j >= 0; j--) if (data[j].id !== activeId) { idx = j; break; }
+      if (idx === -1) { LS.set('kiseki.conversations', []); break; }
+      data.splice(idx, 1);
+    }
+  }
+  function save() { if (!saveTimer) saveTimer = setTimeout(saveNow, 400); }
+  window.addEventListener('beforeunload', () => { if (saveTimer) saveNow(); });
+
+  // ====================================================================== 会話一覧
+  function renderConvList() {
+    const list = $('convList');
+    list.textContent = '';
+    for (const c of [...conversations].sort((a, b) => b.updatedAt - a.updatedAt)) {
+      const item = el('div', 'conv-item' + (c.id === activeId ? ' active' : ''));
+      if (rt(c.id).running) item.appendChild(el('span', 'running-dot'));
+      const title = el('button', 'title', c.title || '新しいチャット');
+      title.type = 'button';
+      title.title = c.title || '';
+      title.addEventListener('click', () => { openConversation(c.id); if (narrow()) app.classList.add('collapsed'); });
+      const del = el('button', 'icon-btn del');
+      del.type = 'button';
+      del.title = '削除';
+      del.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      del.addEventListener('click', (e) => { e.stopPropagation(); deleteConversation(c.id); });
+      item.append(title, del);
+      list.appendChild(item);
+    }
+  }
+
+  function newConversation() {
+    activeId = null;
+    showEmpty();
+    renderConvList();
+    $('input').focus();
+  }
+
+  function ensureActiveConversation(firstText) {
+    if (activeId && getConv(activeId)) return getConv(activeId);
+    const c = { id: uid(), title: firstText.replace(/\s+/g, ' ').slice(0, 40), updatedAt: Date.now(), history: [] };
+    conversations.push(c);
+    activeId = c.id;
+    const r = rt(c.id);
+    r.autoApprove = $('autoApprove').checked;
+    r.container = el('div', 'thread');
+    mountThread(r.container);
+    renderConvList();
+    return c;
+  }
+
+  function deleteConversation(id) {
+    const r = rt(id);
+    if (r.running) { alert('実行中の会話は削除できません。先に停止してください。'); return; }
+    if (!confirm('この会話を削除しますか？')) return;
+    conversations = conversations.filter((c) => c.id !== id);
+    runtime.delete(id);
+    api('/api/reset', { conversationId: id }).catch(() => {});
+    saveNow();
+    if (activeId === id) newConversation(); else renderConvList();
+  }
+
+  function openConversation(id) {
+    const c = getConv(id);
+    if (!c) return;
+    activeId = id;
+    const r = rt(id);
+    if (!r.container) r.container = renderHistory(c.history);
+    mountThread(r.container);
+    $('autoApprove').checked = !!r.autoApprove;
+    renderConvList();
+    updateComposer();
+    refreshUsage();
+    scrollToBottom(true);
+  }
+
+  // ====================================================================== スレッド描画
+  function mountThread(node) {
+    const host = $('threadHost');
+    host.textContent = '';
+    host.appendChild(node);
+    updateComposer();
+  }
+
+  const SUGGESTIONS = [
+    ['🗺️', 'このリポジトリの構成と主要なファイルを説明して'],
+    ['🔍', 'TODO や FIXME のコメントを探して一覧にして'],
+    ['🧪', 'テストを実行して、結果をまとめて'],
+    ['📝', 'README を読んで、改善できる点を提案して'],
+  ];
+  function showEmpty() {
+    const wrap = el('div', 'empty');
+    const h = el('h1', 'greet');
+    const g = el('span', 'g', 'こんにちは');
+    const sub = el('span', 'sub', `${config ? config.repoName : 'リポジトリ'} で何をしましょうか？`);
+    h.append(g, sub);
+    const cards = el('div', 'cards');
+    for (const [icon, text] of SUGGESTIONS) {
+      const card = el('button', 'card');
+      card.type = 'button';
+      card.append(el('span', '', text), el('span', 'ci', icon));
+      card.addEventListener('click', () => send(text));
+      cards.appendChild(card);
+    }
+    wrap.append(h, cards);
+    mountThread(wrap);
+  }
+
+  function addUserBubble(container, text) {
+    const row = el('div', 'msg-user fade');
+    row.appendChild(el('div', 'bubble', text));
+    container.appendChild(row);
+  }
+
+  /** AI ターンの描画状態 */
+  function newTurn(container) {
+    const row = el('div', 'msg-ai fade');
+    const body = el('div', 'body');
+    row.appendChild(body);
+    container.appendChild(row);
+    return { body, textEl: null, text: '', chips: new Map(), waitingEl: null, renderPending: false };
+  }
+
+  function setWaiting(turn, on, label = '考えています') {
+    if (on) {
+      if (!turn.waitingEl) {
+        turn.waitingEl = el('div', 'waiting');
+        turn.waitingEl.append(el('span', 'label', label));
+      }
+      turn.waitingEl.firstChild.textContent = label;
+      turn.body.appendChild(turn.waitingEl);
+    } else if (turn.waitingEl) {
+      turn.waitingEl.remove();
+    }
+  }
+
+  function appendText(turn, delta) {
+    if (!turn.textEl) {
+      turn.textEl = el('div', 'md');
+      turn.text = '';
+      turn.body.appendChild(turn.textEl);
+    }
+    turn.text += delta;
+    if (!turn.renderPending) {
+      turn.renderPending = true;
+      requestAnimationFrame(() => {
+        turn.renderPending = false;
+        if (turn.textEl) turn.textEl.innerHTML = renderMarkdown(turn.text);
+        if (turn.waitingEl && turn.waitingEl.parentNode) turn.body.appendChild(turn.waitingEl);
+        scrollToBottom();
+      });
+    }
+  }
+  function endText(turn) {
+    if (turn.textEl) turn.textEl.innerHTML = renderMarkdown(turn.text);
+    turn.textEl = null;
+    turn.text = '';
+  }
+
+  const dirLabel = (p) => (!p || p === '.' || p === './' ? 'ファイル' : `${p} `);
+  const TOOL_META = {
+    list_files: { icon: '📁', run: (i) => `${dirLabel(i.path)}の一覧を取得中`, done: (i) => `${dirLabel(i.path)}の一覧を取得` },
+    read_file: { icon: '📄', run: (i) => `${i.path} を読み込み中`, done: (i) => `${i.path} を読み込み` },
+    search: { icon: '🔍', run: (i) => `「${i.pattern}」を検索中`, done: (i) => `「${i.pattern}」を検索` },
+    edit_file: { icon: '✏️', run: (i) => `${i.path} を編集中`, done: (i) => `${i.path} を編集` },
+    write_file: { icon: '📝', run: (i) => `${i.path} に書き込み中`, done: (i) => `${i.path} に書き込み` },
+    run_command: { icon: '⌨️', run: (i) => `${i.command}`, done: (i) => `${i.command}` },
+  };
+  function toolLabel(name, input, done) {
+    const m = TOOL_META[name];
+    const i = input || {};
+    if (!m) return name;
+    let s = (done ? m.done : m.run)(i);
+    if (s.length > 90) s = s.slice(0, 90) + '…';
+    return s;
+  }
+
+  function addToolChip(turn, id, name, input) {
+    endText(turn);
+    const wrap = el('div', 'tools-row fade');
+    const chip = el('button', 'tool-chip running');
+    chip.type = 'button';
+    const st = el('span', 'st');
+    const icon = el('span', '', (TOOL_META[name] || { icon: '🔧' }).icon);
+    const lbl = el('span', 'lbl', toolLabel(name, input, false));
+    chip.append(icon, lbl, st);
+    const detail = el('div', 'tool-detail');
+    detail.hidden = true;
+    const argsSec = el('div', 'sec', '引数');
+    const argsPre = el('pre', '', JSON.stringify(input || {}, null, 2));
+    const resSec = el('div', 'sec', '結果');
+    const resPre = el('pre', '', '実行中…');
+    detail.append(argsSec, argsPre, resSec, resPre);
+    chip.addEventListener('click', () => { detail.hidden = !detail.hidden; });
+    wrap.append(chip, detail);
+    turn.body.appendChild(wrap);
+    const info = { wrap, chip, st, lbl, resPre, name, input };
+    turn.chips.set(id, info);
+    return info;
+  }
+
+  function finishToolChip(turn, id, content, isError) {
+    const info = turn.chips.get(id);
+    if (!info) return;
+    info.chip.classList.remove('running');
+    info.chip.classList.add(isError ? 'error' : 'done');
+    info.st.textContent = isError ? '✕' : '✓';
+    info.lbl.textContent = toolLabel(info.name, info.input, true);
+    info.resPre.textContent = content;
+  }
+
+  // ----- 差分
+  function renderDiff(diff) {
+    const box = el('div', 'diff');
+    const table = el('table');
+    for (const h of diff.hunks) {
+      const hr = el('tr', 'hunk');
+      const td = el('td', '', `@@ -${h.oldStart} +${h.newStart} @@`);
+      td.colSpan = 4;
+      hr.appendChild(td);
+      table.appendChild(hr);
+      for (const l of h.lines) {
+        const tr = el('tr', l.t === '+' ? 'add' : l.t === '-' ? 'del' : 'ctx');
+        tr.append(el('td', 'no', l.o ? String(l.o) : ''), el('td', 'no', l.n ? String(l.n) : ''), el('td', 'sg', l.t === ' ' ? ' ' : l.t), el('td', 'tx', l.text));
+        table.appendChild(tr);
+      }
+    }
+    if (diff.truncated) {
+      const tr = el('tr', 'hunk');
+      const td = el('td', '', '…（差分が長いため省略）');
+      td.colSpan = 4;
+      tr.appendChild(td);
+      table.appendChild(tr);
+    }
+    if (!diff.hunks.length) {
+      const tr = el('tr', 'hunk');
+      const td = el('td', '', '（内容の変更はありません）');
+      td.colSpan = 4;
+      tr.appendChild(td);
+      table.appendChild(tr);
+    }
+    box.appendChild(table);
+    return box;
+  }
+
+  function approvalHeader(data) {
+    const ah = el('div', 'ah');
+    if (data.kind === 'command') {
+      ah.append(el('span', '', '⌨️'), el('span', 't', 'コマンドの実行'));
+      ah.appendChild(el('span', 'path', ''));
+    } else {
+      ah.append(el('span', '', data.tool === 'write_file' ? '📝' : '✏️'), el('span', 't', data.tool === 'write_file' ? (data.isNew ? 'ファイルの作成' : 'ファイルの上書き') : 'ファイルの編集'));
+      ah.appendChild(el('span', 'path mono', data.path));
+      const stat = el('span', 'stat');
+      stat.append(el('span', 'a', `+${data.diff.added}`), document.createTextNode(' '), el('span', 'd', `−${data.diff.removed}`));
+      ah.appendChild(stat);
+    }
+    return ah;
+  }
+
+  function addApprovalCard(turn, convId, data) {
+    endText(turn);
+    const card = el('div', 'approval fade');
+    card.appendChild(approvalHeader(data));
+    if (data.kind === 'command') {
+      card.appendChild(el('pre', 'cmd mono', data.command));
+      card.appendChild(el('div', 'meta', `シェル: ${data.shell} ／ タイムアウト: ${data.timeoutSec} 秒 ／ 作業ディレクトリ: リポジトリのルート`));
+    } else {
+      card.appendChild(renderDiff(data.diff));
+    }
+    const actions = el('div', 'actions');
+    const reason = el('input', 'reason');
+    reason.placeholder = '拒否する理由（任意・AIに伝わります）';
+    const reject = el('button', 'btn ghost', '拒否');
+    const approve = el('button', 'btn primary', '承認');
+    reject.type = approve.type = 'button';
+    const decide = async (decision) => {
+      approve.disabled = reject.disabled = reason.disabled = true;
+      try {
+        await api('/api/approve', { approvalId: data.approvalId, decision, reason: reason.value });
+      } catch (e) {
+        approve.disabled = reject.disabled = reason.disabled = false;
+        alert(`送信できませんでした: ${e.message}`);
+      }
+    };
+    approve.addEventListener('click', () => decide('approve'));
+    reject.addEventListener('click', () => decide('reject'));
+    actions.append(reason, reject, approve);
+    card.appendChild(actions);
+    turn.body.appendChild(card);
+    turn.approvals = turn.approvals || new Map();
+    turn.approvals.set(data.toolCallId, { card, actions });
+    setTimeout(() => approve.focus({ preventScroll: true }), 50);
+    scrollToBottom(true);
+  }
+
+  function resolveApprovalCard(turn, data) {
+    const a = turn.approvals && turn.approvals.get(data.toolCallId);
+    if (data.decision === 'auto' && data.diff) {
+      // 自動承認: 差分だけ控えめに表示
+      const card = el('div', 'approval auto fade');
+      const ah = approvalHeader(data);
+      const tgl = el('button', 'btn ghost tgl', '差分を表示');
+      tgl.type = 'button';
+      ah.appendChild(tgl);
+      const diff = renderDiff(data.diff);
+      diff.hidden = true;
+      tgl.addEventListener('click', () => { diff.hidden = !diff.hidden; tgl.textContent = diff.hidden ? '差分を表示' : '差分を隠す'; });
+      card.append(ah, diff);
+      turn.body.appendChild(card);
+      return;
+    }
+    if (!a) return;
+    a.actions.textContent = '';
+    const map = { approve: ['承認しました', 'ok'], reject: ['拒否しました', 'ng'], abort: ['中断されました', 'ng'] };
+    const [text, cls] = map[data.decision] || ['—', ''];
+    a.actions.appendChild(el('span', 'result ' + cls, text));
+  }
+
+  function addNotice(turn, text) { endText(turn); turn.body.appendChild(el('div', 'notice fade', text)); }
+  function addError(turn, text) { endText(turn); turn.body.appendChild(el('div', 'error-box fade', text)); }
+
+  /** 保存済み履歴から描画（承認カードの差分は保存していないので、チップとして表示） */
+  function renderHistory(history) {
+    const container = el('div', 'thread');
+    let turn = null;
+    const results = new Map();
+    for (const m of history) if (m.role === 'tool_result') for (const r of m.results) results.set(r.toolCallId, r);
+    for (const m of history) {
+      if (m.role === 'user') {
+        turn = null;
+        addUserBubble(container, m.content.map((b) => b.text).join('\n'));
+      } else if (m.role === 'assistant') {
+        if (!turn) turn = newTurn(container);
+        for (const b of m.content) {
+          if (b.type === 'text' && b.text) { appendText(turn, b.text); }
+          else if (b.type === 'tool_call') {
+            addToolChip(turn, b.id, b.name, b.input);
+            const r = results.get(b.id);
+            finishToolChip(turn, b.id, r ? r.content : '（結果なし）', r ? r.isError : true);
+          }
+        }
+        endText(turn);
+      }
+    }
+    if (turn) endText(turn);
+    return container;
+  }
+
+  // ====================================================================== スクロール
+  const scroller = $('scroll');
+  let stick = true;
+  scroller.addEventListener('scroll', () => {
+    stick = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 80;
+  });
+  function scrollToBottom(force) {
+    if (force || stick) scroller.scrollTop = scroller.scrollHeight;
+  }
+
+  // コードのコピー（イベント委譲）
+  $('threadHost').addEventListener('click', async (e) => {
+    const btn = e.target.closest('.copy');
+    if (!btn) return;
+    const code = btn.closest('.codeblock').querySelector('code').textContent;
+    try {
+      await navigator.clipboard.writeText(code);
+      btn.textContent = 'コピーしました';
+    } catch {
+      btn.textContent = 'コピーできませんでした';
+    }
+    setTimeout(() => { btn.textContent = 'コピー'; }, 1500);
+  });
+
+  // ====================================================================== 送信 / ストリーム
+  const input = $('input');
+  function autosize() {
+    input.style.height = 'auto';
+    input.style.height = Math.min(220, input.scrollHeight) + 'px';
+  }
+  input.addEventListener('input', () => { autosize(); updateComposer(); });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
+      e.preventDefault();
+      $('composer').requestSubmit();
+    }
+  });
+  $('composer').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const r = activeId ? rt(activeId) : null;
+    if (r && r.running) { stopRun(activeId); return; }
+    send(input.value);
+  });
+
+  function updateComposer() {
+    const r = activeId ? rt(activeId) : null;
+    const running = !!(r && r.running);
+    const btn = $('sendBtn');
+    btn.classList.toggle('stop', running);
+    btn.classList.toggle('ready', !running && input.value.trim().length > 0);
+    btn.title = running ? '停止' : '送信 (Enter)';
+    btn.setAttribute('aria-label', running ? '停止' : '送信');
+    $('sendIcon').innerHTML = running ? '<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/>' : '<path d="M5 12h13M12 5l7 7-7 7"/>';
+  }
+
+  async function stopRun(id) {
+    const r = rt(id);
+    try { await api('/api/stop', { conversationId: id }); } catch { /* ignore */ }
+    if (r.controller) setTimeout(() => r.controller && r.controller.abort(), 3000);
+  }
+
+  async function send(text) {
+    text = (text || '').trim();
+    if (!text) return;
+    const prov = config && config.providers.find((p) => p.id === providerId);
+    if (!prov || !prov.available) { alert('利用できるモデルがありません。サーバの環境変数を確認してください。'); return; }
+    const conv = ensureActiveConversation(text);
+    const r = rt(conv.id);
+    if (r.running) return;
+    input.value = '';
+    autosize();
+
+    const container = r.container;
+    addUserBubble(container, text);
+    const turn = newTurn(container);
+    r.turn = turn;
+    setWaiting(turn, true);
+    scrollToBottom(true);
+
+    r.running = true;
+    r.controller = new AbortController();
+    updateComposer();
+    renderConvList();
+    conv.updatedAt = Date.now();
+
+    const historyBefore = conv.history.slice();
+    let gotDone = false;
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Agent-Token': TOKEN },
+        body: JSON.stringify({ conversationId: conv.id, provider: providerId, message: text, history: historyBefore, autoApproveEdits: !!r.autoApprove }),
+        signal: r.controller.signal,
+        cache: 'no-store',
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = '';
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        let idx;
+        while ((idx = buf.search(/\r?\n\r?\n/)) !== -1) {
+          const raw = buf.slice(0, idx);
+          buf = buf.slice(idx + (buf[idx] === '\r' ? 4 : 2));
+          let event = 'message';
+          const dataLines = [];
+          for (const line of raw.split(/\r?\n/)) {
+            if (line.startsWith('event:')) event = line.slice(6).trim();
+            else if (line.startsWith('data:')) dataLines.push(line.slice(5).replace(/^ /, ''));
+          }
+          if (!dataLines.length) continue;
+          let data;
+          try { data = JSON.parse(dataLines.join('\n')); } catch { continue; }
+          if (event === 'done') gotDone = true;
+          handleEvent(conv, r, turn, event, data);
+        }
+      }
+    } catch (e) {
+      if (e.name !== 'AbortError') addError(turn, `エラー: ${e.message}`);
+      else addNotice(turn, '停止しました。');
+    } finally {
+      setWaiting(turn, false);
+      endText(turn);
+      if (!gotDone && !turn.body.childNodes.length) addNotice(turn, '応答がありませんでした。');
+      r.running = false;
+      r.controller = null;
+      conv.updatedAt = Date.now();
+      saveNow();
+      updateComposer();
+      renderConvList();
+    }
+  }
+
+  function handleEvent(conv, r, turn, event, data) {
+    switch (event) {
+      case 'assistant_start':
+        setWaiting(turn, true);
+        break;
+      case 'text_delta':
+        setWaiting(turn, false);
+        appendText(turn, data.text);
+        setWaiting(turn, true, '生成しています');
+        break;
+      case 'commit':
+        conv.history.push(data.message);
+        save();
+        break;
+      case 'tool_start':
+        setWaiting(turn, false);
+        addToolChip(turn, data.id, data.name, data.input);
+        break;
+      case 'approval_request':
+        setWaiting(turn, false);
+        addApprovalCard(turn, conv.id, data);
+        break;
+      case 'approval_resolved':
+        resolveApprovalCard(turn, data);
+        break;
+      case 'tool_end':
+        finishToolChip(turn, data.id, data.content, data.isError);
+        setWaiting(turn, true);
+        break;
+      case 'usage':
+        r.usage = data;
+        if (conv.id === activeId) renderUsage(data);
+        break;
+      case 'notice':
+        addNotice(turn, data.text);
+        break;
+      case 'error':
+        setWaiting(turn, false);
+        addError(turn, data.message);
+        break;
+      case 'stopped':
+        setWaiting(turn, false);
+        addNotice(turn, '停止しました。');
+        break;
+      case 'done':
+        setWaiting(turn, false);
+        if (data.usage) { r.usage = data.usage; if (conv.id === activeId) renderUsage(data.usage); }
+        break;
+      default:
+        break;
+    }
+    scrollToBottom();
+  }
+
+  // ====================================================================== トップバー: モデル / 使用量 / 設定
+  function positionMenu(menu, anchor, alignRight) {
+    const rect = anchor.getBoundingClientRect();
+    const main = document.querySelector('.main').getBoundingClientRect();
+    menu.style.top = (rect.bottom - main.top + 6) + 'px';
+    if (alignRight) { menu.style.right = Math.max(8, main.right - rect.right) + 'px'; menu.style.left = 'auto'; }
+    else { menu.style.left = Math.max(8, rect.left - main.left) + 'px'; menu.style.right = 'auto'; }
+  }
+  function closeMenus() { $('modelMenu').hidden = true; $('usageMenu').hidden = true; }
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.menu') && !e.target.closest('#modelBtn') && !e.target.closest('#usageBtn')) closeMenus();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenus(); });
+
+  function renderModelButton() {
+    const p = config && config.providers.find((x) => x.id === providerId);
+    $('modelLabel').textContent = p ? p.label : '—';
+    $('modelName').textContent = p ? p.model : '';
+  }
+  $('modelBtn').addEventListener('click', () => {
+    const menu = $('modelMenu');
+    if (!menu.hidden) { menu.hidden = true; return; }
+    closeMenus();
+    menu.textContent = '';
+    menu.appendChild(el('div', 'menu-title', 'モデル（会話の途中でも切り替えられます）'));
+    for (const p of config.providers) {
+      const b = el('button', 'menu-item' + (p.id === providerId ? ' selected' : ''));
+      b.type = 'button';
+      b.disabled = !p.available;
+      b.append(el('span', '', p.label), el('span', 'sub', p.available ? p.model : p.reason));
+      b.addEventListener('click', () => {
+        providerId = p.id;
+        LS.set('kiseki.provider', providerId);
+        renderModelButton();
+        closeMenus();
+      });
+      menu.appendChild(b);
+    }
+    menu.hidden = false;
+    positionMenu(menu, $('modelBtn'), false);
+  });
+
+  function sumUsage(u) {
+    if (!u) return 0;
+    return Object.values(u).reduce((s, x) => s + x.input + x.output + x.cacheRead + x.cacheWrite, 0);
+  }
+  function renderUsage(snap) {
+    const n = snap && snap.session ? sumUsage(snap.session) : 0;
+    $('usageLabel').textContent = `${fmtNum(n)} トークン`;
+    $('usageBtn').dataset.snap = JSON.stringify(snap || {});
+  }
+  async function refreshUsage() {
+    try {
+      const q = activeId ? `?conversationId=${encodeURIComponent(activeId)}` : '';
+      renderUsage(await api('/api/usage' + q));
+    } catch { /* ignore */ }
+  }
+  $('usageBtn').addEventListener('click', async () => {
+    const menu = $('usageMenu');
+    if (!menu.hidden) { menu.hidden = true; return; }
+    closeMenus();
+    await refreshUsage();
+    let snap = {};
+    try { snap = JSON.parse($('usageBtn').dataset.snap || '{}'); } catch { /* ignore */ }
+    menu.textContent = '';
+    const labels = { anthropic: 'Claude', gemini: 'Gemini' };
+    const table = (title, u) => {
+      menu.appendChild(el('div', 'menu-title', title));
+      const t = el('table', 'usage-table');
+      const head = el('tr');
+      for (const h of ['', '入力', '出力', 'キャッシュ読込', 'キャッシュ書込', '回数']) head.appendChild(el('th', '', h));
+      t.appendChild(head);
+      for (const [k, v] of Object.entries(u || {})) {
+        const tr = el('tr');
+        for (const c of [labels[k] || k, fmtNum(v.input), fmtNum(v.output), fmtNum(v.cacheRead), fmtNum(v.cacheWrite), String(v.requests)]) tr.appendChild(el('td', '', c));
+        t.appendChild(tr);
+      }
+      menu.appendChild(t);
+    };
+    table('この会話（サーバ起動以降）', snap.session || { anthropic: zero(), gemini: zero() });
+    table('サーバ全体の合計', snap.total);
+    menu.hidden = false;
+    positionMenu(menu, $('usageBtn'), true);
+  });
+  const zero = () => ({ input: 0, output: 0, cacheRead: 0, cacheWrite: 0, requests: 0 });
+
+  $('autoApprove').addEventListener('change', async (e) => {
+    const on = e.target.checked;
+    if (on && !confirm('このセッションでは、ファイルの編集・作成を確認なしで実行します。よろしいですか？\n（コマンド実行は引き続き毎回確認します）')) {
+      e.target.checked = false;
+      return;
+    }
+    if (activeId) {
+      rt(activeId).autoApprove = on;
+      try { await api('/api/settings', { conversationId: activeId, autoApproveEdits: on }); } catch (err) { alert(err.message); }
+    }
+  });
+
+  $('resetBtn').addEventListener('click', async () => {
+    if (!activeId) return;
+    const r = rt(activeId);
+    if (r.running) { alert('実行中です。先に停止してください。'); return; }
+    if (!confirm('この会話の内容を消去して、最初からやり直しますか？')) return;
+    const c = getConv(activeId);
+    c.history = [];
+    c.updatedAt = Date.now();
+    try { await api('/api/reset', { conversationId: activeId }); } catch { /* ignore */ }
+    r.container = el('div', 'thread');
+    r.usage = null;
+    saveNow();
+    newConversation();
+    conversations = conversations.filter((x) => x.id !== c.id);
+    saveNow();
+    renderConvList();
+  });
+
+  $('newChat').addEventListener('click', () => { newConversation(); if (narrow()) app.classList.add('collapsed'); });
+
+  // ====================================================================== 起動
+  async function init() {
+    if (!TOKEN) {
+      document.body.textContent = 'URL にトークンがありません。サーバのコンソールに表示された URL を開いてください。';
+      return;
+    }
+    try {
+      config = await api('/api/config');
+    } catch (e) {
+      document.body.textContent = `サーバに接続できません: ${e.message}`;
+      return;
+    }
+    $('repoInfo').textContent = `📂 ${config.repoName}`;
+    $('repoInfo').title = 'リポジトリ';
+    const current = config.providers.find((p) => p.id === providerId);
+    if (!current || !current.available) {
+      const first = config.providers.find((p) => p.available);
+      if (first) providerId = first.id;
+    }
+    renderModelButton();
+    newConversation();
+    refreshUsage();
+  }
+  init();
+})();
+</script>
+</body>
+</html>

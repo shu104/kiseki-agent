@@ -1,0 +1,15 @@
+{
+  "name": "kiseki",
+  "version": "0.1.0",
+  "description": "ブラウザから操作するローカルAIコーディングエージェント（Node.js 標準ライブラリのみ）",
+  "private": true,
+  "license": "UNLICENSED",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  }
+}
