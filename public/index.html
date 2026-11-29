@@ -1135,7 +1135,7 @@ code, pre, .mono { font-family: ui-monospace, "Cascadia Code", Consolas, "SF Mon
       const b = el('button', 'menu-item' + (p.id === providerId ? ' selected' : ''));
       b.type = 'button';
       b.disabled = !p.available;
-      b.append(el('span', '', p.label), el('span', 'sub', p.available ? p.model : p.reason));
+      b.append(el('span', '', p.label), el('span', 'sub', p.available ? p.model + (p.auth ? ` · ${p.auth}` : '') : p.reason));
       b.addEventListener('click', () => {
         providerId = p.id;
         LS.set('kiseki.provider', providerId);
