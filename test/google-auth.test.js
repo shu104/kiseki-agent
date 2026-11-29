@@ -92,7 +92,8 @@ test('Gemini: 認証方式の選択とヘッダー', async (t) => {
   assert.equal(resolveGeminiAuth({ GEMINI_API_KEY: 'k', GEMINI_SERVICE_ACCOUNT_FILE: file }), 'api_key');
   assert.equal(resolveGeminiAuth({ GEMINI_API_KEY: 'k', GEMINI_SERVICE_ACCOUNT_FILE: file, GEMINI_AUTH: 'service-account' }), 'service_account');
   assert.equal(resolveGeminiAuth({}), 'none');
-  assert.throws(() => resolveGeminiAuth({ GEMINI_AUTH: 'oauth' }), /GEMINI_AUTH/);
+  assert.equal(resolveGeminiAuth({ GEMINI_AUTH: 'oauth' }), 'oauth');
+  assert.throws(() => resolveGeminiAuth({ GEMINI_AUTH: 'password' }), /GEMINI_AUTH/);
 
   assert.equal(loadServiceAccount(file).project_id, 'proj-1');
   assert.throws(() => loadServiceAccount(path.join(dir, 'missing.json')), /見つかりません/);

@@ -282,6 +282,59 @@ code, pre, .mono { font-family: ui-monospace, "Cascadia Code", Consolas, "SF Mon
 .send.stop { color: var(--text); }
 .hint { text-align: center; font-size: 12px; color: var(--muted); margin-top: 8px; }
 
+/* ---------- auth dialog ---------- */
+.auth-dlg {
+  border: none; padding: 0; border-radius: 24px; background: var(--bg); color: var(--text); box-shadow: var(--shadow);
+  width: min(620px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: hidden;
+}
+.auth-dlg[open] { display: flex; flex-direction: column; }
+.auth-dlg::backdrop { background: rgba(0, 0, 0, .38); }
+.dlg-head { display: flex; align-items: center; gap: 8px; padding: 18px 16px 6px 24px; }
+.dlg-head h2 { font-size: 18px; font-weight: 600; margin: 0; flex: 1; }
+.tabs { display: flex; gap: 6px; padding: 6px 24px 0; border-bottom: 1px solid var(--border); }
+.tab { border: none; background: none; padding: 10px 14px; font-size: 14px; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; display: inline-flex; align-items: center; gap: 8px; }
+.tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 500; }
+.tab .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border); }
+.tab .dot.on { background: var(--ok); border-color: var(--ok); }
+.dlg-body { overflow-y: auto; padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 14px; }
+.auth-status { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; background: var(--surface); font-size: 14px; }
+.auth-status .badge { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+.auth-status .badge.ok { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.auth-status .badge.ng { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); }
+.auth-status .txt { color: var(--text-2); min-width: 0; overflow-wrap: anywhere; }
+.auth-sec { border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.auth-sec.primary { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+.auth-sec h3 { margin: 0; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.auth-sec h3 .tag { white-space: nowrap; font-size: 11px; font-weight: 500; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 999px; padding: 1px 8px; }
+.auth-sec .desc { font-size: 13px; color: var(--muted); margin: 0; }
+.auth-sec .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.auth-sec .who { font-size: 14px; color: var(--text-2); flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.auth-sec .who b { color: var(--text); font-weight: 600; }
+.field { flex: 1; min-width: 180px; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 12px; padding: 9px 12px; font: inherit; font-size: 14px; }
+.field:focus { outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: -1px; border-color: var(--accent); }
+.flabel { font-size: 12px; color: var(--muted); margin-bottom: -4px; }
+.btn.small { padding: 7px 16px; font-size: 13px; }
+.btn.danger { background: none; color: var(--danger); }
+.btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 9%, transparent); }
+.btn.signin { display: inline-flex; align-items: center; gap: 10px; }
+.linkish { border: none; background: none; color: var(--accent); font-size: 13px; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
+.auth-sec a { color: var(--accent); font-size: 13px; }
+.auth-note { font-size: 13px; color: var(--text-2); background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 12px; padding: 9px 12px; overflow-wrap: anywhere; }
+.auth-note.warn { background: color-mix(in srgb, var(--danger) 9%, transparent); color: var(--danger); }
+.auth-sec details summary { cursor: pointer; font-size: 13px; color: var(--text-2); }
+.auth-sec details[open] summary { margin-bottom: 8px; }
+.auth-sec details > .row + .row, .auth-sec details > .flabel + .row { margin-top: 8px; }
+.auth-sec details > .row, .auth-sec details > .desc { margin-top: 8px; }
+.auth-sec ol { margin: 0 0 8px; padding-left: 22px; font-size: 13px; color: var(--text-2); }
+.auth-sec ol li { margin: 3px 0; }
+.auth-sec code { background: var(--code-bg); padding: 1px 6px; border-radius: 6px; font-size: 12px; overflow-wrap: anywhere; }
+.seg { display: inline-flex; background: var(--surface); border-radius: 999px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+.seg button { border: none; background: none; border-radius: 999px; padding: 6px 14px; font-size: 13px; color: var(--text-2); }
+.seg button[aria-pressed="true"] { background: var(--bg); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); font-weight: 500; }
+.dlg-foot { font-size: 12px; color: var(--muted); padding: 10px 24px 16px; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.spinner { width: 14px; height: 14px; border: 2px solid var(--surface-2); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; display: inline-block; flex: none; }
+@media (max-width: 560px) { .dlg-body, .dlg-head, .tabs, .dlg-foot { padding-left: 16px; padding-right: 16px; } }
+
 .overlay { display: none; }
 @media (max-width: 820px) {
   .sidebar { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; box-shadow: var(--shadow); }
@@ -327,6 +380,9 @@ code, pre, .mono { font-family: ui-monospace, "Cascadia Code", Consolas, "SF Mon
       <label class="toggle hide-narrow" title="このセッションではファイル編集を確認なしで実行します（コマンドは毎回確認します）">
         <input type="checkbox" id="autoApprove"><span class="track"></span><span>編集を自動承認</span>
       </label>
+      <button class="icon-btn" id="authBtn" title="ログイン / 認証設定" aria-label="ログイン / 認証設定" hidden>
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/></svg>
+      </button>
       <button class="chip-btn" id="usageBtn" title="トークン使用量"><span id="usageLabel">0 トークン</span></button>
       <button class="icon-btn" id="resetBtn" title="会話をリセット" aria-label="会話をリセット">
         <svg class="icon" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>
@@ -354,6 +410,21 @@ code, pre, .mono { font-family: ui-monospace, "Cascadia Code", Consolas, "SF Mon
     </div>
   </main>
 </div>
+
+<dialog class="auth-dlg" id="authDlg" aria-labelledby="authTitle">
+  <div class="dlg-head">
+    <h2 id="authTitle">ログイン / 認証設定</h2>
+    <button class="icon-btn" id="authClose" type="button" aria-label="閉じる" title="閉じる">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" type="button" role="tab" data-tab="anthropic" aria-selected="true"><span class="dot"></span>Claude</button>
+    <button class="tab" type="button" role="tab" data-tab="gemini" aria-selected="false"><span class="dot"></span>Google Gemini</button>
+  </div>
+  <div class="dlg-body" id="authBody" role="tabpanel"></div>
+  <div class="dlg-foot" id="authFoot"></div>
+</dialog>
 
 <script nonce="__NONCE__">
 'use strict';
@@ -978,7 +1049,11 @@ code, pre, .mono { font-family: ui-monospace, "Cascadia Code", Consolas, "SF Mon
     text = (text || '').trim();
     if (!text) return;
     const prov = config && config.providers.find((p) => p.id === providerId);
-    if (!prov || !prov.available) { alert('利用できるモデルがありません。サーバの環境変数を確認してください。'); return; }
+    if (!prov || !prov.available) {
+      if (config && config.authSettings) openAuth(prov ? prov.id : undefined);
+      else alert('利用できるモデルがありません。サーバの環境変数を確認してください。');
+      return;
+    }
     const conv = ensureActiveConversation(text);
     const r = rt(conv.id);
     if (r.running) return;
@@ -1144,6 +1219,13 @@ code, pre, .mono { font-family: ui-monospace, "Cascadia Code", Consolas, "SF Mon
       });
       menu.appendChild(b);
     }
+    if (config.authSettings) {
+      const a = el('button', 'menu-item');
+      a.type = 'button';
+      a.append(el('span', '', 'ログイン / 認証設定…'), el('span', 'sub', 'Claude や Google にログインして使う'));
+      a.addEventListener('click', () => { closeMenus(); openAuth(); });
+      menu.appendChild(a);
+    }
     menu.hidden = false;
     positionMenu(menu, $('modelBtn'), false);
   });
@@ -1224,6 +1306,383 @@ code, pre, .mono { font-family: ui-monospace, "Cascadia Code", Consolas, "SF Mon
 
   $('newChat').addEventListener('click', () => { newConversation(); if (narrow()) app.classList.add('collapsed'); });
 
+  // ====================================================================== ログイン / 認証設定
+  const authDlg = $('authDlg');
+  let authTab = 'anthropic';
+  let authState = null;
+  let authPoll = null;
+  let authBusy = false;
+  let authMsg = { anthropic: null, gemini: null }; // {text, warn}
+  const modelLists = { anthropic: [], gemini: [] };
+
+  function applyProviders(list) {
+    if (!config || !Array.isArray(list)) return;
+    config.providers = list;
+    const cur = list.find((p) => p.id === providerId);
+    if (!cur || !cur.available) {
+      const first = list.find((p) => p.available);
+      if (first) { providerId = first.id; LS.set('kiseki.provider', providerId); }
+    }
+    renderModelButton();
+    updateAuthBadge();
+  }
+  function updateAuthBadge() {
+    const btn = $('authBtn');
+    const none = config && !config.providers.some((p) => p.available);
+    btn.style.color = none ? 'var(--danger)' : '';
+    btn.title = none ? 'ログイン / 認証設定（利用できるモデルがありません）' : 'ログイン / 認証設定';
+  }
+
+  async function authCall(path, body, { quiet = false } = {}) {
+    authBusy = true;
+    if (!quiet) renderAuth();
+    try {
+      const data = await api(path, body);
+      if (data && data.anthropic) { authState = data; applyProviders(data.providers); }
+      return data;
+    } finally {
+      authBusy = false;
+      renderAuth();
+    }
+  }
+  async function refreshAuth() {
+    try {
+      authState = await api('/api/auth/status');
+      applyProviders(authState.providers);
+    } catch (e) {
+      authMsg[authTab] = { text: e.message, warn: true };
+    }
+    renderAuth();
+  }
+  function startPolling() {
+    if (authPoll) return;
+    authPoll = setInterval(async () => {
+      if (!authDlg.open) { stopPolling(); return; }
+      await refreshAuth();
+      if (authState?.gemini?.oauth?.loggedIn && authDlg.dataset.googleWaiting === '1') {
+        authDlg.dataset.googleWaiting = '';
+        authMsg.gemini = { text: 'Google にログインしました' };
+        renderAuth();
+      }
+      const job = authState?.anthropic?.cli?.job;
+      if (!(job && job.state === 'running') && authDlg.dataset.googleWaiting !== '1') stopPolling();
+    }, 2000);
+  }
+  function stopPolling() { clearInterval(authPoll); authPoll = null; }
+
+  function openAuth(tab) {
+    if (!config || !config.authSettings) return;
+    if (tab) authTab = tab;
+    authMsg = { anthropic: null, gemini: null };
+    if (!authDlg.open) authDlg.showModal();
+    refreshAuth();
+  }
+  $('authBtn').addEventListener('click', () => openAuth());
+  $('authClose').addEventListener('click', () => authDlg.close());
+  authDlg.addEventListener('close', stopPolling);
+  authDlg.addEventListener('click', (e) => { if (e.target === authDlg) authDlg.close(); });
+  for (const t of authDlg.querySelectorAll('.tab')) {
+    t.addEventListener('click', () => { authTab = t.dataset.tab; renderAuth(); });
+  }
+
+  // ---- 部品
+  const btn = (label, cls, onClick, { disabled = false, title = '' } = {}) => {
+    const b = el('button', 'btn ' + cls, label);
+    b.type = 'button';
+    b.disabled = disabled || authBusy;
+    if (title) b.title = title;
+    b.addEventListener('click', async () => {
+      try { await onClick(b); } catch (e) { authMsg[authTab] = { text: e.message, warn: true }; renderAuth(); }
+    });
+    return b;
+  };
+  const field = (type, placeholder, value = '') => {
+    const i = el('input', 'field');
+    i.type = type;
+    i.placeholder = placeholder;
+    i.value = value;
+    i.autocomplete = 'off';
+    i.spellcheck = false;
+    return i;
+  };
+  const sec = (title, tag, primary) => {
+    const s = el('section', 'auth-sec' + (primary ? ' primary' : ''));
+    const h = el('h3', '', title);
+    if (tag) h.appendChild(el('span', 'tag', tag));
+    s.appendChild(h);
+    return s;
+  };
+  const extLink = (href, text) => {
+    const a = el('a', '', text);
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    return a;
+  };
+  const row = (...kids) => { const r = el('div', 'row'); r.append(...kids.filter(Boolean)); return r; };
+  const note = (text, warn) => el('div', 'auth-note' + (warn ? ' warn' : ''), text);
+  const sourceLabel = (src) => (src === 'stored' ? '画面で設定' : src === 'env' ? '環境変数' : '');
+
+  /** ブラウザのポップアップブロックを避けるため、クリック直後に空のタブを開いておく */
+  function preOpen() {
+    try { return window.open('about:blank', '_blank'); } catch { return null; }
+  }
+  function navigate(w, url) {
+    if (w && !w.closed) { try { w.location.href = url; return true; } catch { /* ignore */ } }
+    const w2 = window.open(url, '_blank', 'noopener');
+    return !!w2;
+  }
+
+  function statusBar(p) {
+    const box = el('div', 'auth-status');
+    box.append(el('span', 'badge ' + (p.available ? 'ok' : 'ng'), p.available ? '利用できます' : '未設定'));
+    box.append(el('span', 'txt', p.available ? `${p.authLabel}${p.model ? ` · ${p.model}` : ''}` : p.reason));
+    return box;
+  }
+
+  function modeSwitch(provider, current, options) {
+    const s = sec('使用する認証');
+    const seg = el('div', 'seg');
+    for (const [id, label, enabled] of options) {
+      const b = el('button', '', label);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(current === id));
+      b.disabled = !enabled || authBusy;
+      b.addEventListener('click', () => authCall('/api/auth/save', { provider, mode: id }).catch((e) => { authMsg[provider] = { text: e.message, warn: true }; renderAuth(); }));
+      seg.appendChild(b);
+    }
+    s.append(seg);
+    return s;
+  }
+
+  function apiKeySection(provider, st, href, linkText, placeholder) {
+    const s = sec('API キー');
+    if (st.apiKey.set) {
+      const who = el('span', 'who');
+      who.append('設定済み ', el('b', '', st.apiKey.hint), `（${sourceLabel(st.apiKey.source)}）`);
+      s.append(row(who));
+    } else {
+      s.append(el('p', 'desc', 'API キーを貼り付けて保存します。キーはこの PC の設定ファイルにだけ保存され、ブラウザには返しません。'));
+    }
+    const input = field('password', placeholder);
+    s.append(row(input,
+      btn('保存', 'primary small', async () => {
+        if (!input.value.trim()) { input.focus(); return; }
+        await authCall('/api/auth/save', { provider, apiKey: input.value.trim() });
+        authMsg[provider] = { text: 'API キーを保存しました' };
+        renderAuth();
+      }),
+      st.apiKey.source === 'stored' ? btn('削除', 'danger small', async () => {
+        if (!confirm('画面で設定した API キーを削除しますか？')) return;
+        await authCall('/api/auth/save', { provider, apiKey: '' });
+      }) : null));
+    s.append(row(extLink(href, linkText)));
+    return s;
+  }
+
+  function modelSection(provider, st, placeholder) {
+    const s = sec('モデル');
+    const listId = `models-${provider}`;
+    const input = field('text', placeholder, st.model || '');
+    input.setAttribute('list', listId);
+    const dl = el('datalist');
+    dl.id = listId;
+    for (const m of modelLists[provider]) { const o = el('option'); o.value = m.id; o.label = m.name; dl.appendChild(o); }
+    s.append(row(input, dl,
+      btn('一覧を取得', 'ghost small', async () => {
+        authBusy = true; renderAuth();
+        try {
+          const r = await api(`/api/models?provider=${provider}`);
+          modelLists[provider] = r.models;
+          authMsg[provider] = { text: `${r.models.length} 件のモデルが見つかりました。入力欄から選べます` };
+        } finally { authBusy = false; renderAuth(); }
+      }, { disabled: !st.available && !(provider === 'gemini' && st.reason && /モデル/.test(st.reason)), title: '認証が通ると取得できます' }),
+      btn('保存', 'primary small', async () => {
+        await authCall('/api/auth/save', { provider, model: input.value.trim() });
+        authMsg[provider] = { text: input.value.trim() ? `モデルを ${input.value.trim()} にしました` : 'モデルを既定値に戻しました' };
+        renderAuth();
+      })));
+    return s;
+  }
+
+  // ---- Claude
+  function renderAnthropic(body, st) {
+    const cli = st.cli;
+    const job = cli.job;
+    const s = sec('Claude Console アカウントでログイン', 'おすすめ', true);
+    s.append(el('p', 'desc', 'ブラウザで Claude Console（Anthropic の API 用アカウント）にログインします。API キーを自分で管理する必要はありません。Anthropic CLI（ant）を使います。'));
+    if (!cli.installed) {
+      { const n = note('Anthropic CLI（ant）が見つかりません。インストールして PATH を通し、Kiseki を再起動してください。 '); n.append(extLink('https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart', 'インストール方法')); s.append(n); }
+    } else if (job && job.state === 'running') {
+      s.append(row(el('span', 'spinner'), el('span', 'who', 'ブラウザで Claude Console へのログインを完了してください…'), btn('キャンセル', 'ghost small', () => authCall('/api/auth/anthropic/cancel', {}))));
+      if (job.url) s.append(row(el('span', 'desc', 'ブラウザが開かない場合: '), extLink(job.url, 'ログインページを開く')));
+      startPolling();
+    } else if (cli.loggedIn) {
+      const who = el('span', 'who');
+      who.append(el('b', '', 'ログイン済み'), cli.profile ? `（プロファイル: ${cli.profile}）` : '');
+      s.append(row(who, btn('ログアウト', 'danger small', async () => {
+        if (!confirm('Claude Console からログアウトしますか？')) return;
+        await authCall('/api/auth/anthropic/logout', {});
+      })));
+    } else {
+      const prof = field('text', 'プロファイル名（省略可）', cli.profile || '');
+      prof.style.maxWidth = '220px';
+      s.append(row(
+        btn('Claude にログイン', 'primary signin', async () => {
+          await authCall('/api/auth/anthropic/login', { profile: prof.value.trim() });
+          startPolling();
+        }),
+        el('span', 'desc', 'ブラウザが開きます')));
+      const det = el('details');
+      det.append(el('summary', '', '詳細設定'));
+      det.append(row(prof, btn('ターミナルでのログインを使う', 'ghost small', async () => {
+        await authCall('/api/auth/anthropic/use-existing', { profile: prof.value.trim() });
+        authMsg.anthropic = { text: '既存のログイン情報を使います' };
+        renderAuth();
+      }, { title: 'ant auth login で既にログインしている場合' })));
+      s.append(det);
+    }
+    if (job && job.state === 'failed') s.append(note(`ログインできませんでした: ${job.message}`, true));
+    s.append(el('p', 'desc', '※ Claude.ai（Pro / Max プラン）のアカウントではなく、Claude Console（API）のアカウントを使います。'));
+    body.append(s);
+
+    body.append(apiKeySection('anthropic', st, 'https://console.anthropic.com/settings/keys', 'Claude Console で API キーを作成', 'sk-ant-...'));
+    body.append(modeSwitch('anthropic', st.mode, [
+      ['oauth', 'Claude Console ログイン', cli.loggedIn && cli.installed],
+      ['api_key', 'API キー', st.apiKey.set],
+    ]));
+    body.append(modelSection('anthropic', st, 'claude-sonnet-5-5'));
+  }
+
+  // ---- Gemini
+  function renderGemini(body, st) {
+    const o = st.oauth;
+    const s = sec('Google アカウントでログイン', 'おすすめ', true);
+    s.append(el('p', 'desc', 'ブラウザで Google アカウントにログインし、そのアカウントの権限で Gemini API を使います。'));
+    if (o.loggedIn) {
+      const who = el('span', 'who');
+      who.append(el('b', '', o.email || 'ログイン済み'), o.email ? ' でログイン中' : '');
+      s.append(row(who, btn('ログアウト', 'danger small', async () => {
+        if (!confirm('Google からログアウトしますか？（Kiseki に与えたアクセス権も取り消します）')) return;
+        authDlg.dataset.googleWaiting = '';
+        await authCall('/api/auth/google/logout', {});
+      })));
+    } else if (authDlg.dataset.googleWaiting === '1') {
+      s.append(row(el('span', 'spinner'), el('span', 'who', '開いたタブで Google へのログインを完了してください…'),
+        btn('やめる', 'ghost small', () => { authDlg.dataset.googleWaiting = ''; stopPolling(); renderAuth(); })));
+    } else {
+      s.append(row(
+        btn('Google でログイン', 'primary signin', async () => {
+          const w = preOpen();
+          try {
+            const r = await authCall('/api/auth/google/start', {});
+            authDlg.dataset.googleWaiting = '1';
+            if (!navigate(w, r.url)) authMsg.gemini = { text: 'ポップアップがブロックされました。ブラウザの設定で許可してから、もう一度お試しください', warn: true };
+            renderAuth();
+            startPolling();
+          } catch (e) {
+            if (w && !w.closed) w.close();
+            throw e;
+          }
+        }, { disabled: !o.clientId, title: o.clientId ? '' : '先に OAuth クライアントを設定してください' }),
+        o.clientId ? el('span', 'desc', '新しいタブが開きます') : null));
+    }
+
+    // OAuth クライアント
+    const det = el('details');
+    det.open = !o.clientId;
+    det.append(el('summary', '', o.clientId ? `OAuth クライアント: ${o.clientId.slice(0, 24)}…（${sourceLabel(o.clientSource)}）` : 'はじめに: OAuth クライアントを設定する（最初の1回だけ）'));
+    const steps = el('ol');
+    const li = (...parts) => { const x = el('li'); x.append(...parts); steps.appendChild(x); };
+    li('Google Cloud コンソールでプロジェクトを選び、', el('b', '', 'Generative Language API'), ' を有効にします。');
+    li('「OAuth 同意画面」を作成し、自分の Google アカウントをテストユーザーに追加します。');
+    li('「認証情報」→「OAuth クライアント ID を作成」で、種類に ', el('b', '', 'デスクトップ アプリ'), ' を選んで作成し、JSON をダウンロードします。');
+    li('下の「JSON を読み込む」でそのファイルを選び、「保存」を押します。');
+    det.append(steps, row(extLink('https://console.cloud.google.com/apis/credentials', 'Google Cloud コンソールの「認証情報」を開く')));
+    const fileIn = el('input');
+    fileIn.type = 'file';
+    fileIn.accept = '.json,application/json';
+    fileIn.hidden = true;
+    const cid = field('text', 'クライアント ID（xxxx.apps.googleusercontent.com）', o.clientSource === 'stored' ? o.clientId : '');
+    const csec = field('password', o.clientSecretSet && o.clientSource === 'stored' ? 'クライアント シークレット（設定済み・変更する場合のみ入力）' : 'クライアント シークレット（GOCSPX-...）');
+    fileIn.addEventListener('change', async () => {
+      const f = fileIn.files && fileIn.files[0];
+      if (!f) return;
+      if (f.size > 64 * 1024) { authMsg.gemini = { text: 'ファイルが大きすぎます', warn: true }; renderAuth(); return; }
+      try {
+        const j = JSON.parse(await f.text());
+        const c = j.installed || j.web || j;
+        cid.value = c.client_id || '';
+        csec.value = c.client_secret || '';
+        if (j.web) authMsg.gemini = { text: '「ウェブ アプリケーション」のクライアントです。「デスクトップ アプリ」で作り直すことをおすすめします', warn: true };
+      } catch {
+        authMsg.gemini = { text: 'JSON として読めません', warn: true };
+        renderAuth();
+      }
+    });
+    det.append(el('div', 'flabel', 'クライアント ID / シークレット'));
+    det.append(row(cid), row(csec));
+    det.append(row(
+      btn('JSON を読み込む', 'ghost small', () => fileIn.click()), fileIn,
+      btn('保存', 'primary small', async () => {
+        if (!cid.value.trim()) { cid.focus(); return; }
+        const payload = { provider: 'gemini', clientId: cid.value.trim() };
+        if (csec.value.trim()) payload.clientSecret = csec.value.trim();
+        await authCall('/api/auth/save', payload);
+        authMsg.gemini = { text: 'OAuth クライアントを保存しました。「Google でログイン」を押してください' };
+        renderAuth();
+      }),
+      o.clientSource === 'stored' ? btn('削除', 'danger small', async () => {
+        if (!confirm('OAuth クライアントの設定を削除しますか？')) return;
+        await authCall('/api/auth/save', { provider: 'gemini', clientId: '' });
+      }) : null));
+    const ru = el('p', 'desc');
+    ru.append('リダイレクト先（自動で使われます）: ', el('code', '', o.redirectUri));
+    det.append(ru);
+    s.append(det);
+
+    // プロジェクト
+    const pj = field('text', 'Google Cloud のプロジェクト ID（例: my-project-123）', st.projectId || '');
+    s.append(el('div', 'flabel', '課金・割り当てに使うプロジェクト（Google アカウントでのログイン時に必要なことがあります）'));
+    s.append(row(pj, btn('保存', 'ghost small', async () => {
+      await authCall('/api/auth/save', { provider: 'gemini', projectId: pj.value.trim() });
+      authMsg.gemini = { text: pj.value.trim() ? 'プロジェクト ID を保存しました' : 'プロジェクト ID を削除しました' };
+      renderAuth();
+    })));
+    body.append(s);
+
+    body.append(apiKeySection('gemini', st, 'https://aistudio.google.com/apikey', 'Google AI Studio で API キーを作成', 'AIza...'));
+    const modes = [
+      ['oauth', 'Google ログイン', o.loggedIn],
+      ['api_key', 'API キー', st.apiKey.set],
+    ];
+    if (st.serviceAccount.configured || st.mode === 'service_account') modes.push(['service_account', 'サービスアカウント', st.serviceAccount.configured]);
+    body.append(modeSwitch('gemini', st.mode, modes));
+    body.append(modelSection('gemini', st, 'gemini-2.5-pro'));
+  }
+
+  function renderAuth() {
+    if (!authDlg.open) return;
+    for (const t of authDlg.querySelectorAll('.tab')) {
+      t.setAttribute('aria-selected', String(t.dataset.tab === authTab));
+      const p = authState && authState[t.dataset.tab];
+      t.querySelector('.dot').classList.toggle('on', !!(p && p.available));
+    }
+    const body = $('authBody');
+    const keepScroll = body.scrollTop;
+    body.textContent = '';
+    if (!authState) { body.append(row(el('span', 'spinner'), el('span', 'desc', '読み込み中…'))); return; }
+    const st = authState[authTab];
+    body.append(statusBar(st));
+    const m = authMsg[authTab];
+    if (m) body.append(note(m.text, m.warn));
+    if (authState.loadError) body.append(note(authState.loadError, true));
+    if (authTab === 'anthropic') renderAnthropic(body, st);
+    else renderGemini(body, st);
+    body.scrollTop = keepScroll;
+    $('authFoot').textContent = `認証情報の保存先: ${authState.configPath}（この PC の中だけに保存されます）`;
+  }
+
   // ====================================================================== 起動
   async function init() {
     if (!TOKEN) {
@@ -1246,6 +1705,11 @@ code, pre, .mono { font-family: ui-monospace, "Cascadia Code", Consolas, "SF Mon
     renderModelButton();
     newConversation();
     refreshUsage();
+    if (config.authSettings) {
+      $('authBtn').hidden = false;
+      updateAuthBadge();
+      if (!config.providers.some((p) => p.available)) openAuth();
+    }
   }
   init();
 })();

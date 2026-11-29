@@ -10,6 +10,8 @@ const { loadConfig } = require('./lib/config');
 const { generateToken, checkRequest, checkHost, securityHeaders, registerSecret, redact } = require('./lib/security');
 const { createProviders } = require('./lib/providers');
 const { Agent } = require('./lib/agent');
+const { AuthManager } = require('./lib/auth-manager');
+const { CALLBACK_PATH } = require('./lib/google-oauth');
 
 const MAX_BODY = 32 * 1024 * 1024;
 const INDEX_PATH = path.join(__dirname, 'public', 'index.html');
@@ -52,10 +54,26 @@ function readJsonBody(req) {
   });
 }
 
+const escapeHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/** OAuth のコールバック後にブラウザのタブに表示するページ */
+function callbackPage(res, status, title, message) {
+  const nonce = crypto.randomBytes(18).toString('base64');
+  const html = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kiseki</title>
+<style nonce="${nonce}">body{font-family:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#f0f4f9;color:#1f1f1f}
+@media (prefers-color-scheme:dark){body{background:#131314;color:#e3e3e3}.card{background:#1e1f20!important}}
+.card{background:#fff;border-radius:20px;padding:32px 36px;max-width:440px;margin:16px;box-shadow:0 4px 16px rgba(0,0,0,.08)}h1{font-size:20px;margin:0 0 12px}p{margin:0;line-height:1.7}</style></head>
+<body><div class="card"><h1>${escapeHtml(title)}</h1><p>${escapeHtml(message)}</p></div>
+<script nonce="${nonce}">setTimeout(()=>{try{window.close()}catch(e){}},1500)</script></body></html>`;
+  res.writeHead(status, { ...securityHeaders(nonce), 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': Buffer.byteLength(html) });
+  res.end(html);
+}
+
 /**
  * HTTP サーバを作る（listen はしない）。テストからも使う。
+ * auth（AuthManager）を渡すと、GUI でのログイン・認証設定の API が有効になる。
  */
-function createApp({ config, token, providers, agent, log = () => {} }) {
+function createApp({ config, token, providers, agent, auth = null, log = () => {} }) {
   let indexTemplate = null;
   const loadIndex = () => {
     if (indexTemplate === null || process.env.KISEKI_DEV) indexTemplate = fs.readFileSync(INDEX_PATH, 'utf8');
@@ -71,7 +89,17 @@ function createApp({ config, token, providers, agent, log = () => {} }) {
         platform: process.platform,
         shell: config.agent.shell,
         providers: providers.publicInfo(),
+        authSettings: !!auth,
       });
+    }
+    if (m === 'GET' && pathname === '/api/auth/status') {
+      if (!auth) return sendJson(res, 404, { error: 'not found' });
+      return sendJson(res, 200, { ...auth.status(providers), providers: providers.publicInfo() });
+    }
+    if (m === 'GET' && pathname === '/api/models') {
+      if (!auth) return sendJson(res, 404, { error: 'not found' });
+      const models = await auth.listModels(providers, url.searchParams.get('provider'));
+      return sendJson(res, 200, { models });
     }
     if (m === 'GET' && pathname === '/api/usage') {
       const id = url.searchParams.get('conversationId');
@@ -98,6 +126,35 @@ function createApp({ config, token, providers, agent, log = () => {} }) {
       case '/api/reset':
         agent.reset(body.conversationId);
         return sendJson(res, 200, { ok: true });
+      default:
+        if (auth && pathname.startsWith('/api/auth/')) return handleAuth(res, pathname, body);
+        return sendJson(res, 404, { error: 'not found' });
+    }
+  }
+
+  async function handleAuth(res, pathname, body) {
+    const done = (extra = {}) => sendJson(res, 200, { ok: true, ...extra, ...auth.status(providers), providers: providers.publicInfo() });
+    switch (pathname) {
+      case '/api/auth/save':
+        auth.save(String(body.provider || ''), body);
+        return done();
+      case '/api/auth/anthropic/login':
+        auth.anthropicLogin(body.profile);
+        return done();
+      case '/api/auth/anthropic/use-existing':
+        await auth.anthropicUseExisting(body.profile);
+        return done();
+      case '/api/auth/anthropic/cancel':
+        auth.cli.cancelLogin();
+        return done();
+      case '/api/auth/anthropic/logout':
+        await auth.anthropicLogout();
+        return done();
+      case '/api/auth/google/start':
+        return done(auth.googleStart());
+      case '/api/auth/google/logout':
+        await auth.googleLogout();
+        return done();
       default:
         return sendJson(res, 404, { error: 'not found' });
     }
@@ -168,6 +225,19 @@ function createApp({ config, token, providers, agent, log = () => {} }) {
         res.writeHead(204, securityHeaders(null)).end();
         return;
       }
+      // Google からのリダイレクト（別サイトからの遷移なのでトークンは付かない。state で検証する）
+      if (pathname === CALLBACK_PATH && auth) {
+        if (!checkHost(req.headers.host, config.port)) { res.writeHead(403).end(); return; }
+        if (req.method !== 'GET') return sendJson(res, 405, { error: 'method not allowed' });
+        try {
+          const r = await auth.googleCallback(url.searchParams);
+          callbackPage(res, 200, 'Google にログインしました', `${r.email ? r.email + ' で' : ''}ログインしました。このタブを閉じて Kiseki の画面に戻ってください。`);
+        } catch (e) {
+          log(`Google ログイン失敗: ${redact(e.message)}`);
+          callbackPage(res, e.status || 400, 'ログインできませんでした', redact(e.message));
+        }
+        return;
+      }
       const isApi = pathname.startsWith('/api/');
       if (!isApi && pathname !== '/') return sendJson(res, 404, { error: 'not found' });
 
@@ -216,9 +286,11 @@ function main() {
   registerSecret(config.gemini.apiKey);
 
   const token = generateToken();
-  const providers = createProviders(config);
+  const auth = new AuthManager({ config });
+  if (auth.store.loadError) console.error(`警告: ${auth.store.loadError}`);
+  const providers = createProviders(config, { auth });
   const agent = new Agent({ config, providers });
-  const server = createApp({ config, token, providers, agent, log: (s) => console.log(`[${new Date().toLocaleTimeString()}] ${s}`) });
+  const server = createApp({ config, token, providers, agent, auth, log: (s) => console.log(`[${new Date().toLocaleTimeString()}] ${s}`) });
 
   server.on('error', (e) => {
     if (e.code === 'EADDRINUSE') console.error(`ポート ${config.port} は使用中です。--port で別のポートを指定してください。`);
@@ -237,8 +309,9 @@ function main() {
     console.log('  ブラウザで次のURLを開いてください（URLは他人に教えないでください）:');
     console.log(`  http://127.0.0.1:${config.port}/?token=${token}`);
     console.log('');
+    console.log(`  認証情報の保存先: ${auth.store.path}`);
     if (!providers.list().some((p) => p.available)) {
-      console.log('  ※ 利用できるプロバイダがありません。ANTHROPIC_API_KEY、または Gemini の認証情報（GEMINI_API_KEY かサービスアカウントのキーファイル）と GEMINI_MODEL を設定してください。');
+      console.log('  ※ 利用できるプロバイダがありません。画面右上の鍵アイコン（ログイン / 認証設定）から、Claude か Google にログインしてください。');
     }
   });
 
