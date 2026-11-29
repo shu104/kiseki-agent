@@ -37,7 +37,11 @@
 | `ANTHROPIC_MAX_TOKENS` | | 1回の応答の最大出力トークン数。既定値は 64000 |
 | `ANTHROPIC_EFFORT` | | `low` / `medium` / `high` / `xhigh` / `max`。未設定ならモデルの既定値を使います |
 | `ANTHROPIC_FALLBACKS` | | `off` にすると、サーバ側のフォールバック（下の「Claude についての補足」）を使いません |
-| `GEMINI_API_KEY` | Gemini を使う場合 | Gemini の API キー |
+| `GEMINI_API_KEY` | Gemini を使う場合（※） | Gemini の API キー |
+| `GEMINI_SERVICE_ACCOUNT_FILE` | Gemini を使う場合（※） | Google Cloud のサービスアカウントの JSON キーのパス。未設定なら `GOOGLE_APPLICATION_CREDENTIALS` を使います |
+| `GEMINI_AUTH` | | `api_key` か `service_account`。未設定の場合、API キーがあれば API キー、なければサービスアカウントを使います |
+| `GEMINI_OAUTH_SCOPES` | | サービスアカウントで要求する OAuth スコープ（カンマ区切り）。既定値は `https://www.googleapis.com/auth/cloud-platform` |
+| `GEMINI_QUOTA_PROJECT` | | 課金・割り当てを付け替えるプロジェクト ID（`x-goog-user-project` ヘッダー）。通常は不要です |
 | `GEMINI_MODEL` | Gemini を使う場合 | Gemini のモデル名（例: `gemini-2.5-pro`）。**未設定の場合、Gemini は選択できません** |
 | `GEMINI_MAX_TOKENS` | | Gemini の最大出力トークン数。既定値は 65536 |
 | `HTTPS_PROXY` / `HTTP_PROXY` | | 社内プロキシ（下の「社内プロキシの設定」） |
@@ -47,9 +51,38 @@
 | `AGENT_CONTEXT_TOKENS` | | 会話の長さの目安となる上限（トークン数）。既定値は 200000。この75%を超えると、古いツール結果から順に省略します |
 | `AGENT_MAX_STEPS` | | 1回の依頼で、ツール実行を挟んでモデルを呼び出せる最大回数。既定値は 60 |
 
-設定されている API キーに対応するプロバイダだけが、画面で選べます。
+※ Gemini は API キーかサービスアカウントのどちらか一方を設定してください。
+
+認証情報が設定されているプロバイダだけが、画面で選べます。
 
 API キーはブラウザには送られず、ログにも出力されません。エラーメッセージに含まれていた場合も伏せ字にします。また、AI が実行するコマンドには API キーの環境変数を渡しません。
+
+## サービスアカウントで使う
+
+### Claude（Anthropic のサービスアカウント）
+
+Anthropic Console でサービスアカウントを作り、そのサービスアカウントの API キーを `ANTHROPIC_API_KEY` に設定します。通常の API キーと同じように使えるので、ほかの設定は不要です。
+
+### Gemini（Google Cloud のサービスアカウント）
+
+サービスアカウントの JSON キーを使って OAuth 2.0 のアクセストークンを取得し、Gemini API（`generativelanguage.googleapis.com`）を呼び出します。トークンの取得は標準ライブラリで実装しています（JWT Bearer 方式）。トークンは自動で更新され、社内プロキシの設定もそのまま使われます。
+
+1. Google Cloud コンソールで、使うプロジェクトの **Generative Language API** を有効にします。
+2. サービスアカウントを作り、「キー」タブから JSON キーを作成してダウンロードします。
+3. キーファイルのパスとモデル名を設定して起動します。
+
+```powershell
+$env:GEMINI_SERVICE_ACCOUNT_FILE = "C:\keys\kiseki-sa.json"
+$env:GEMINI_MODEL = "gemini-2.5-pro"
+node .\server.js --repo C:\work\my-project
+```
+
+起動時のメッセージで「Gemini: 利用可（gemini-2.5-pro / サービスアカウント（xxx@yyy.iam.gserviceaccount.com））」と表示されれば設定できています。
+
+- `GEMINI_API_KEY` も設定されている場合は API キーが優先されます。サービスアカウントを使いたいときは `$env:GEMINI_AUTH = "service_account"` を設定してください。
+- 403 エラーになる場合は、API が有効になっているか、サービスアカウントの権限、`GEMINI_OAUTH_SCOPES` を確認してください。
+- JSON キーは秘密情報です。リポジトリの中や共有フォルダには置かないでください。秘密鍵とアクセストークンはログに出さず、ブラウザにも送りません。AI が実行するコマンドの環境変数からは `GEMINI_SERVICE_ACCOUNT_FILE` を除きます。ただし `GOOGLE_APPLICATION_CREDENTIALS` は、リポジトリのツールが使うことがあるため除きません。
+- Vertex AI（`aiplatform.googleapis.com`）には対応していません。
 
 ## Windows での起動例
 
@@ -142,7 +175,7 @@ pause
 
 ## Gemini についての補足
 
-- `streamGenerateContent?alt=sse` を使います。API キーは `x-goog-api-key` ヘッダーで送り、URL には入れません。
+- `streamGenerateContent?alt=sse` を使います。API キーは `x-goog-api-key` ヘッダー、サービスアカウントの場合は `Authorization: Bearer` ヘッダーで送り、URL には入れません。
 - ツールは `functionDeclarations` で渡し、結果は `functionResponse` で返します。Gemini が受け付けない JSON Schema の書き方（`additionalProperties` など）は、変換時に取り除きます。
 - 関数呼び出しに ID がない場合は、内部で一意の ID を振って結果と対応づけます。`thoughtSignature` は保存し、次のリクエストでそのまま送り返します。
 - Claude で行ったツールのやり取りを Gemini に引き継ぐ場合、署名がないため検証をスキップするダミー署名を付けて送ります。それでも拒否された場合は、そのやり取りをテキストに変換して再送します。
@@ -162,6 +195,7 @@ server.js                 HTTPサーバ（ルーティング、認証、ブラ�
 lib/config.js             引数と環境変数
 lib/security.js           トークン、Host/Origin、パス解決、伏せ字
 lib/http-client.js        上流への HTTPS 接続（プロキシ / CONNECT）、SSE パーサ
+lib/google-auth.js        Google サービスアカウントの OAuth トークン取得
 lib/tools.js              ツール定義（1か所）と実装
 lib/search-worker.js      検索の Worker
 lib/gitignore.js          .gitignore マッチャ

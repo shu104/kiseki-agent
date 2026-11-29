@@ -227,7 +227,7 @@ function main() {
   });
   // 127.0.0.1 にだけバインドする（外部から接続させない）
   server.listen(config.port, '127.0.0.1', () => {
-    const avail = providers.publicInfo().map((p) => `${p.label}: ${p.available ? `利用可（${p.model}）` : `利用不可（${p.reason}）`}`);
+    const avail = providers.publicInfo().map((p) => `${p.label}: ${p.available ? `利用可（${p.model}${p.auth ? ` / ${p.auth}` : ''}）` : `利用不可（${p.reason}）`}`);
     console.log('');
     console.log('  Kiseki を起動しました');
     console.log(`  リポジトリ: ${config.repoRoot}`);
@@ -238,7 +238,7 @@ function main() {
     console.log(`  http://127.0.0.1:${config.port}/?token=${token}`);
     console.log('');
     if (!providers.list().some((p) => p.available)) {
-      console.log('  ※ 利用できるプロバイダがありません。ANTHROPIC_API_KEY または GEMINI_API_KEY と GEMINI_MODEL を設定してください。');
+      console.log('  ※ 利用できるプロバイダがありません。ANTHROPIC_API_KEY、または Gemini の認証情報（GEMINI_API_KEY かサービスアカウントのキーファイル）と GEMINI_MODEL を設定してください。');
     }
   });
 
